@@ -1,0 +1,43 @@
+name: Gravebound CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JSON and JavaScript
+        run: npm run validate
+      - name: Build .mcaddon when pack manifests are ready
+        shell: bash
+        run: |
+          if [ -f Behavior_Pack/manifest.json ] && [ -f Resource_Pack/manifest.json ]; then
+            mkdir -p artifacts
+            cd .
+            zip -r artifacts/Gravebound-test.mcaddon Behavior_Pack Resource_Pack
+            echo "ADDON_READY=true" >> "$GITHUB_ENV"
+          else
+            echo "Pack manifests are not ready; skipping .mcaddon packaging."
+            echo "This is an intentional foundation-stage condition."
+          fi
+      - name: Upload test add-on
+        if: env.ADDON_READY == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gravebound-test-mcaddon
+          path: artifacts/Gravebound-test.mcaddon
+          if-no-files-found: error
+          retention-days: 14
