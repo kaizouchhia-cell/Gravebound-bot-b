@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Gravebound Resource Pack",
+    "description": "Visual and audio assets for Gravebound.",
+    "uuid": "9dc28ea0-022a-4d1e-900e-b720cbe3c9af",
+    "version": [
+      0,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "9bad560e-8ebe-4680-806b-11439f7703e9",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ]
+}

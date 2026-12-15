@@ -1,0 +1,9 @@
+{
+  "name": "gravebound",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minecraft Bedrock dark-fantasy necromancy RPG add-on",
+  "scripts": {
+    "validate": "node scripts/validate.mjs"
+  }
+}

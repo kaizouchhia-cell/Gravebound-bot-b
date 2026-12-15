@@ -1,0 +1,54 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Gravebound Behavior Pack",
+    "description": "Core gameplay systems for Gravebound.",
+    "uuid": "e146dac6-7893-4543-bf58-c3440cac531a",
+    "version": [
+      0,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "40ace4df-cfc2-4058-803d-952d3b7ed417",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "6321b897-bfb0-4c17-a167-0f8458bb9cec",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    },
+    {
+      "uuid": "9dc28ea0-022a-4d1e-900e-b720cbe3c9af",
+      "version": [
+        0,
+        1,
+        0
+      ]
+    }
+  ]
+}
