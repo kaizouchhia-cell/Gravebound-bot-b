@@ -130,6 +130,9 @@ When a new animation layer or state is added, the QA matrix must expand with it.
 ### 5.1 Controller-derived sampling, not hand-entered pose approximations
 
 - Read the exact active controller state and its ordered animation aliases from the client entity's referenced controller JSON. Do not decide active layers from memory or from a similar animation state.
+- Freeze an explicit expected state-to-layer map for every hand-relevant state (at minimum idle, walk, attack, hurt/guard). Compare the candidate controller's actual layer sets against it; additions, removals, or unresolved aliases must fail until the QA matrix is updated.
+- Resolve every active alias through the client entity's animation map and confirm the final identifier exists in the animation definitions. Do not treat a correct alias string as proof that its target exists.
+- Numerically sample the composed idle state as well as walk, attack, and hurt/guard. Idle breathing and pelvis/torso motion can still change hand orientation and equipment presentation.
 - Resolve every alias to the concrete animation identifier before simulation. Include only the layers active in that exact state, with the target engine's actual additive/override semantics accounted for.
 - Derive animation curves, keyframes, pivots, parent chains, and geometry coordinates from the candidate source files. Do not duplicate authored angle curves as constants in a separate audit script.
 - Test combined states, not isolated animations. Example: attack may combine `maul_swing + shield_bash + attack_walk`; hurt/guard may combine `hurt_recoil + shield_guard + attack_walk`. If the hurt controller does not activate `living_walk`, do not apply its torso curve to hurt/guard samples.
