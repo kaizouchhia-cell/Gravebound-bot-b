@@ -18,6 +18,7 @@ This repository is the durable source of truth for Gravebound. Use this index at
 - [Creature Art Direction](CREATURE_ART_DIRECTION.md) — high-fantasy modelling and animation quality bar.
 - [High-Fantasy Visual Quality Standard](HIGH_FANTASY_VISUAL_QUALITY_STANDARD.md) — mandatory premium dark-fantasy visual ambition, blank-sheet evolved forms, independent equipment design, magic, animation and acceptance criteria.
 - [3D Model Production & Validation Protocol](MODEL_PRODUCTION_PROTOCOL.md) — mandatory coordinate, rig, geometry, texture, preview, regression and acceptance workflow.
+- [Attachable Equipment Grip and Kinematic QA](ATTACHABLE_EQUIPMENT_GRIP_QA.md) — mandatory BP/RP binding, palm/finger contact, hierarchy transforms, animation-layer, ground-clearance, GitHub Actions and editor/runtime acceptance checks.
 - [Dread Executioner Concept 29 Failure Analysis](MODEL_FAILURE_ANALYSIS_DREAD_EXECUTIONER_CONCEPT_29.md) — exact weapon defects, root causes, preservation rule and weapon-only correction history.
 - [Undead Roster](UNDEAD_ROSTER.md) — all 24 original archetypes, initial-release scope and approved name changes.
 
