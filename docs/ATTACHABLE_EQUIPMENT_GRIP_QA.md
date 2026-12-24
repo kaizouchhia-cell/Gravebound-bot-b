@@ -262,3 +262,10 @@ Check exact controller state priorities/layers, aliases, channel-to-bone resolut
 v1.0.41 local QA: 407/407 source assertions, 62/62 independent package assertions, 12/12 full-validator mutations detected, 12/12 ZIP security regressions passed. These are source/package checks, not renderer proof. Blockbench and target Bedrock/Android acceptance remain mandatory.
 
 Microsoft reference: https://learn.microsoft.com/en-us/minecraft/creator/documents/attachables?view=minecraft-bedrock-stable#attaching-by-copying-bones
+
+
+## v1.0.41 attack-progress normalization and exact hit frame
+
+Use `variable.attack_time` directly as normalized animation progress (0–1); do not divide by attack duration or `query.modified_swing_duration`. Keep the animation timeline's seconds separate from normalized progress. For the Dread Bastion's 2.45-second delayed attack, `hit_delay_pct: 0.62` produces an exact impact time of 1.519 seconds. The shield-bash animation must have its impact pose keyed at that exact time on the shoulder/upperarm/elbow chain. Regression tests must reject both a duration division and a shifted impact keyframe.
+
+The v1.0.41 final static QA is 409/409; package verification 62/62; mutation suite 14/14 detected; ZIP security suite 12/12 passed. Blockbench and target Bedrock/Android rendering remain required before visual acceptance.
