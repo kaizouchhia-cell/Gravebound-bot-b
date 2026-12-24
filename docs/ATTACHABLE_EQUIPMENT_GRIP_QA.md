@@ -241,3 +241,10 @@ For a held item restricted to one custom entity and one slot, evaluate Microsoft
 For Dread Bastion v1.0.40 this produced 41 copied bones per attachable, with zero copied body cubes, maul root parent `rightItem`, and shield root parent `leftItem`. Local QA recorded 273/273 source checks and 48/48 package checks. Those are structural/package results only; Minecraft and Android screenshots are still required to establish actual hand contact through idle, walk, attack, bash and hurt/guard.
 
 Reference: https://learn.microsoft.com/en-us/minecraft/creator/documents/attachables?view=minecraft-bedrock-stable#attaching-by-copying-bones
+
+
+## v1.0.40 copied-bone pose synchronization requirement
+
+Microsoft's copied-bone method requires an attachable-side animation after copying the skeleton; a static copied hierarchy does not by itself prove the item follows the holder's active arm pose. Each affected attachable must run a controller that animates its copied pelvis/torso/arm chain using the same states and source clips as the holder, or an explicitly verified equivalent.
+
+For Dread Bastion v1.0.40, both held items now run the original locomotion/attack/hurt controller and reuse the existing body clips. The main and preview client entities expose `variable.attack_time`, `variable.sovereign_windup`, `variable.sovereign_strike`, `variable.sovereign_recover`, and `variable.hurt_weight` as public values. CI checks controller/alias resolution, public-variable declarations, and that each clip's animated bones exist in the copied skeleton. Local QA is 285/285 source checks and 48/48 package checks; these remain source/package evidence, not rendered Minecraft acceptance.
