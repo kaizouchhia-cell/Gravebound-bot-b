@@ -248,3 +248,17 @@ Reference: https://learn.microsoft.com/en-us/minecraft/creator/documents/attacha
 Microsoft's copied-bone method requires an attachable-side animation after copying the skeleton; a static copied hierarchy does not by itself prove the item follows the holder's active arm pose. Each affected attachable must run a controller that animates its copied pelvis/torso/arm chain using the same states and source clips as the holder, or an explicitly verified equivalent.
 
 For Dread Bastion v1.0.40, both held items now run the original locomotion/attack/hurt controller and reuse the existing body clips. The main and preview client entities expose `variable.attack_time`, `variable.sovereign_windup`, `variable.sovereign_strike`, `variable.sovereign_recover`, and `variable.hurt_weight` as public values. CI checks controller/alias resolution, public-variable declarations, and that each clip's animated bones exist in the copied skeleton. Local QA is 285/285 source checks and 48/48 package checks; these remain source/package evidence, not rendered Minecraft acceptance.
+
+## v1.0.41 owner-context and copied-pose regression
+
+Public variables on the holder do not become attachable-local variables. Read owner values explicitly through `context.owning_entity->...`, and export only variables marked public on the holder.
+
+For each copied-bone attachment: copy the full holder skeleton, preserve all hierarchy/transform metadata, remove all copied body cubes, and parent the equipment mesh directly to the intended copied item bone. The copied skeleton needs its own attachable controller and pose clips; it does not move automatically with the holder.
+
+Minimize public variables. Export raw attack-time input when needed and derive dependent swing phases/hurt weight in the attachable. Read movement, hurt, lifetime and modified distance moved from the owner. Keep `pre_animation` assignments in a verified dependency order. If a clip uses local `query.anim_time`, set `anim_time_update` from the explicit owner movement clock.
+
+Check exact controller state priorities/layers, aliases, channel-to-bone resolution, clip parity, complete copied-bone equality, culling bounds and true hand/finger intersections. Inject mutations for all of those contracts; a happy-path validator is not enough.
+
+v1.0.41 local QA: 407/407 source assertions, 62/62 independent package assertions, 12/12 full-validator mutations detected, 12/12 ZIP security regressions passed. These are source/package checks, not renderer proof. Blockbench and target Bedrock/Android acceptance remain mandatory.
+
+Microsoft reference: https://learn.microsoft.com/en-us/minecraft/creator/documents/attachables?view=minecraft-bedrock-stable#attaching-by-copying-bones
