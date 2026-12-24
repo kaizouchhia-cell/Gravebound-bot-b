@@ -1,0 +1,185 @@
+# Attachable Equipment Grip and Kinematic QA Contract
+
+**Status:** Permanent production and CI requirement  
+**Origin:** Dread Bastion Sovereign equipment failure, v1.0.38 → corrective candidate v1.0.39  
+**Applies to:** Every held weapon, shield, staff, polearm, tool, offhand object, and wearable attachment in Gravebound.
+
+This contract exists because a structurally valid attachable can still render sideways, detached from the hand, behind the body, or below the floor. A successful JSON parse, matching item identifier, root binding string, pivot coincidence, or bounding-box overlap is not proof that equipment is correctly held.
+
+## 1. Failure record: what went wrong
+
+The Dread Bastion v1.0.38 failure exposed several separate faults:
+
+1. **The binding existed.** Both attachables already used `q.item_slot_to_bone_name(context.item_slot)`. Re-adding the binding would not have corrected the placement.
+2. **The maul's shaft was displaced in depth relative to the right palm.** Its lower end also extended too close to the floor during the attack.
+3. **The shield inherited an incorrect left-arm brace transform.** Its item slot binding was valid, but the animated arm chain carried the shield into a bad orientation and behind the body.
+4. **The previous grip validator gave false confidence.** It counted AABB intersections with several gauntlet/finger cubes. A long shaft could touch incidental armour geometry without genuinely passing through the palm.
+5. **The first transform audit also used the wrong composition order.** It transformed through ancestors before the child-local transform. The correct matrix product is parent × child × point: apply the child-local transform first, then each ancestor.
+6. **Static geometry checks were mistaken for visual proof.** They did not establish what Blockbench or the Bedrock renderer actually displayed.
+
+The corrective v1.0.39 candidate therefore changed the two equipment meshes and relevant shield-arm animation data while preserving the approved Sovereign body, textures, attachable definitions, and render controller. Its local reports show 261/261 source checks and 40/40 package/reproducibility checks. Those results are static/kinematic evidence only; Blockbench, Creator Tools, Minecraft, and Android visual acceptance remain separate gates.
+
+## 2. Mandatory attachment-reference chain
+
+For every held object, CI must resolve and compare the complete chain:
+
+`Behavior Pack item identifier
+→ wearable slot and offhand permission
+→ Resource Pack attachable identifier
+→ attachable geometry reference
+→ geometry identifier
+→ root bone binding expression
+→ holder's item-slot locator bone`
+
+Required checks:
+
+- The BP item identifier and RP attachable identifier must match exactly.
+- `slot.weapon.mainhand` must bind to the holder's intended right-hand locator (normally `rightItem`); `slot.weapon.offhand` must bind to the intended left-hand locator (normally `leftItem`).
+- Offhand items must explicitly allow offhand use where the item schema requires it.
+- The client entity must enable attachables.
+- The attachable geometry reference must resolve to exactly one existing geometry identifier.
+- The root geometry bone must use the intended binding expression, or an explicitly documented direct-bone binding.
+- The attachable root pivot and holder locator must be compared in the same model-space coordinate convention. A matching numeric pivot is a useful invariant, not proof of correct visible grip.
+- Texture, render-controller, and animation references must resolve. No missing or stale identifier may be hidden by a successful JSON parse.
+- Check the actual live entity and preview entity when both are shipped.
+
+Do not claim that an attachment is fixed merely because this chain resolves. It proves that the model is routed to a slot, not that its shape and transform are correct.
+
+## 3. Coordinate, pivot, and hierarchy contract
+
+Before editing, establish the model's actual up, forward, and lateral axes using the body anatomy and labelled front/side/top views. Do not infer that a signed Z axis is forward from convention alone.
+
+For a bound attachment:
+
+- Record the holder's slot-bone pivot and the attachable root-bone pivot.
+- Record the grip centre on the equipment and the actual centre/depth of the hand's palm.
+- Express the equipment relative to the binding pivot; do not mix world/model-space coordinates with local offsets.
+- Calculate the whole parent chain, including pelvis, torso, shoulder, upper arm, elbow, forearm, and gauntlet as applicable.
+- Compose transforms as matrices in the actual hierarchy. For a chain represented root-to-leaf, apply leaf-local transforms first and ancestors afterwards. Do not reverse the order.
+- Apply the documented Euler rotation order for the target geometry/animation format.
+- Use finite transformed vectors and points. Check the object's forward normal, upright axis, and hand-contact location after the complete transform.
+
+Do not cargo-cult a fixed offset (including a generic vertical `-24` correction), rotate a model by guesswork, or stack repeated sign flips. Derive every offset and rotation from the exact source geometry, binding pivot, and intended pose.
+
+## 4. Physical hand-contact acceptance
+
+### Weapons and tools
+
+A held weapon must satisfy all of these:
+
+- The grip section is inside the palm volume, not merely beside the hand or overlapping a wrist plate.
+- The handle centreline passes through the intended palm grip centre and depth.
+- The hand mesh visibly wraps the handle where its anatomy permits: palm contact, finger closure, and thumb opposition.
+- The grip cross-section is physically appropriate for the hand; oversized collars must not impersonate a handle.
+- The pommel, grip, crossguard/socket, head/blade, and counterweight are ordered correctly from the hand outward.
+- The head faces the intended forward direction. It must not be hidden behind the forearm, turned sideways, reversed, or pointed into the floor.
+- The complete weapon-and-hand silhouette must read as a deliberate hold at gameplay distance.
+
+For two-handed equipment, both palms must contact the same continuous haft at intentional grip stations. Test each hand separately and together.
+
+### Shields
+
+A shield needs a real grip or strap relationship to the palm/forearm. The plate alone overlapping the forearm is not a grip. Validate:
+
+- palm/handle or palm/strap contact;
+- finger/gauntlet closure where modelled;
+- plate normal relative to the holder's forward direction;
+- up axis relative to world/model up;
+- shield-to-torso clearance and left/right orientation;
+- hand-to-shield relation throughout brace, walk, bash, and guard states.
+
+A shield that faces forward at rest but turns edge-on during a bash or guard animation is a failed candidate.
+
+### What overlap can and cannot prove
+
+Axis-aligned bounding-box overlap is only a coarse filter. It can count unrelated cubes, ignore rotations, and report a false grip.
+
+The validator must identify the exact palm and finger regions by stable bone/cube references, calculate positive-volume contact for those regions, and reject contact that occurs only on unrelated armour. If a relevant palm cube is rotated, compare transformed cuboid geometry (not its unrotated AABB alone). Retain a diagnostic with the hand and equipment together.
+
+A numeric test is still not visual acceptance. The close-up must show actual hand contact in the exact candidate file.
+
+## 5. Full animation and state-concurrency QA
+
+Do not validate each animation independently when the controller plays several animations in one state. Resolve the actual controller and sample every active layer together with the correct blend semantics.
+
+Minimum coverage:
+
+| Controller state | Layers that must be considered together |
+|---|---|
+| Idle | living base, idle body motion, equipment brace |
+| Walk | living base, locomotion, equipment brace |
+| Attack | weapon swing, offhand bash/brace, conditional attack locomotion |
+| Hurt/guard | hurt recoil, guard pose, conditional locomotion |
+
+For every state that moves a bound hand:
+
+1. Sample the complete active parent chain, not just the hand bone's local rotation.
+2. Include all simultaneously active tracks that write to its ancestors.
+3. Sample keyframes and interpolated intervals; test the full animation range, not only its endpoints.
+4. Measure the equipment root/hand anchor, panel normal, upright axis, and relevant body clearance at each sample.
+5. For long weapons, calculate the minimum transformed equipment height over attack and locomotion phases. Reject ground penetration or an unsafe clearance margin.
+6. Check the weapon and shield simultaneously if the same controller state animates both.
+7. Test hurt recoil with guard and movement together, not as isolated animations.
+8. Record worst-case values and the exact progress/time that produced them.
+
+When a new animation layer or state is added, the QA matrix must expand with it. A test suite that ignores a newly active layer is incomplete.
+
+## 6. Regression and scope control
+
+- Keep the last user-approved model immutable.
+- If the user requests equipment-only repair, freeze the body, arms, hands, texture, rig, and all unrelated bones.
+- Record SHA-256 pins for the frozen body and textures, plus changed equipment and animation assets.
+- Compare the revised source against the baseline and list the exact changed files.
+- Keep the Resource Pack geometry and Blockbench geometry export byte-identical.
+- Keep the Blockbench reference animation/controller/client-entity files synchronized with the actual pack source.
+- Never silently move the hand or reshape the body to make an equipment validator pass.
+- If the fixed hand pose physically prevents an acceptable weapon angle, stop and report the constraint rather than shipping a compromise.
+
+## 7. Required local validator and GitHub Actions gates
+
+The release validator must be bundled with the exact editable source archive and work from a clean extraction. At minimum it must check:
+
+1. JSON parse, duplicate keys, manifests, UUIDs, references, geometry IDs, parent cycles, cube dimensions, UVs, textures, and ZIP integrity.
+2. BP item → slot → attachable → geometry → binding → holder locator consistency.
+3. Exact palm/finger contact regions and grip-centre/depth alignment.
+4. Child-to-parent transform composition with a small deterministic transform-order regression test.
+5. Shield brace/guard/bash orientation under inherited pelvis/torso/arm motion.
+6. Simultaneous maul swing + shield bash + locomotion and hurt recoil + shield guard + locomotion.
+7. Weapon upright orientation and minimum ground clearance through attack and walk samples.
+8. Frozen-asset hashes, Blockbench/RP parity, and deterministic clean-extraction reports.
+9. Package rebuild equivalence for BP, RP, MCAddon, Blockbench exports, and complete source archive.
+
+GitHub Actions should run, in order:
+
+- safely extract the exact versioned source ZIP;
+- run the bundled deterministic validator;
+- rebuild packs and the MCAddon from editable source;
+- run the clean-extraction/package-equivalence verifier;
+- run the repository-wide Bedrock cross-file gate;
+- run Mojang Creator Tools validation on the normalized project;
+- render the body and held-equipment models as separate diagnostics;
+- upload logs, reports, renders, and rebuilt packages even on failure;
+- fail the job if any required static, kinematic, packaging, or Creator Tools step fails.
+
+Do not auto-fix assets inside the validation job. A failing gate must stop promotion and preserve the release baseline.
+
+## 8. Separate editor and runtime acceptance gates
+
+These are distinct evidence levels:
+
+1. JSON/schema/static source checks.
+2. Hierarchy and kinematic simulation.
+3. Automated preview/render.
+4. Exact geometry import into Blockbench and actual in-editor inspection.
+5. Exact package loaded in the target Bedrock build.
+6. In-game inspection of idle, walking, guarding, bash, attack, held-item orientation, collisions, and Android performance.
+
+A pass at one level does not imply a pass at the next. Mark equipment **candidate** until the exact source is imported and reviewed in Blockbench. Mark it **gameplay accepted** only after testing the exact packaged add-on in the target Minecraft client and the user confirms the visible result.
+
+If the editor or client is unavailable, state the blocker and stop the acceptance claim. Never substitute an improvised renderer for Blockbench or Minecraft.
+
+## 9. Stop condition after repeated regressions
+
+After two failed equipment candidates, stop making speculative offsets and rotations. Re-open the exact source; inspect the binding, pivots, coordinate basis, hierarchy, palm surfaces, attachable root, controller state, and all active animation layers. Identify the root cause before another candidate is created.
+
+The goal is not to get the checker green by loosening thresholds. The goal is for a physically correct, visibly held object to pass a meaningful checker and then pass editor/runtime review.
