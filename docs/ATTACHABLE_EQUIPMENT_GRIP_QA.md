@@ -127,6 +127,17 @@ When a new animation layer or state is added, the QA matrix must expand with it.
 - For `minecraft:behavior.delayed_attack`, compare `attack_duration` (seconds), `hit_delay_pct`, the item swing duration, and the exact hit keyframe. The delayed hit time is `attack_duration × hit_delay_pct`; it must align with the authored strike pose and never exceed the attack duration.
 - Use the built-in `variable.attack_time` for mob swing progress where documented; do not invent `query.attack_time`. Treat the exact runtime progress range and timing as an engine contract to validate on the target Bedrock version, not as proof supplied by a static timeline alone.
 
+### 5.1 Controller-derived sampling, not hand-entered pose approximations
+
+- Read the exact active controller state and its ordered animation aliases from the client entity's referenced controller JSON. Do not decide active layers from memory or from a similar animation state.
+- Resolve every alias to the concrete animation identifier before simulation. Include only the layers active in that exact state, with the target engine's actual additive/override semantics accounted for.
+- Derive animation curves, keyframes, pivots, parent chains, and geometry coordinates from the candidate source files. Do not duplicate authored angle curves as constants in a separate audit script.
+- Test combined states, not isolated animations. Example: attack may combine `maul_swing + shield_bash + attack_walk`; hurt/guard may combine `hurt_recoil + shield_guard + attack_walk`. If the hurt controller does not activate `living_walk`, do not apply its torso curve to hurt/guard samples.
+- Record the controller state, resolved active aliases, source-asset hashes, sampling counts, worst-case phase/time, and the exact metric for every minimum.
+- Add a regression assertion that the state-to-layer map still matches the source controller. When the controller changes, the audit must fail until the test matrix is deliberately updated.
+- A source-driven Molang evaluator must use an allowlisted expression parser, not `eval` or executable arbitrary source. Unsupported expressions must fail closed rather than silently becoming zero.
+- Clearly label analytical interpolation/normalized-progress assumptions. Dense numeric samples do not prove runtime timing, Bedrock blending behavior, Blockbench rendering or final in-game grip.
+
 ## 6. Regression and scope control
 
 - Keep the last user-approved model immutable.
