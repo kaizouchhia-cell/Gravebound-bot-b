@@ -143,6 +143,8 @@ When a new animation layer or state is added, the QA matrix must expand with it.
 - A source-driven Molang evaluator must use an allowlisted expression parser, not `eval` or executable arbitrary source. Unsupported expressions must fail closed rather than silently becoming zero.
 - Clearly label analytical interpolation/normalized-progress assumptions. Dense numeric samples do not prove runtime timing, Bedrock blending behavior, Blockbench rendering or final in-game grip.
 
+- For project archives, enforce bounded member count, total expanded size, per-file size and compression ratio before extraction; validate CRCs; reject duplicate/canonical/case-folded path aliases, absolute paths, traversal, symlinks and special files; and test the extractor with malicious ZIP fixtures.
+
 ## 6. Regression and scope control
 
 - Keep the last user-approved model immutable.
