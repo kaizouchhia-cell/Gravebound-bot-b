@@ -131,6 +131,7 @@ When a new animation layer or state is added, the QA matrix must expand with it.
 
 - Read the exact active controller state and its ordered animation aliases from the client entity's referenced controller JSON. Do not decide active layers from memory or from a similar animation state.
 - Freeze an explicit expected state-to-layer map for every hand-relevant state (at minimum idle, walk, attack, hurt/guard). Compare the candidate controller's actual layer sets against it; additions, removals, or unresolved aliases must fail until the QA matrix is updated.
+- Preserve and compare the ordered controller entries, including conditional expressions such as `query.is_moving`; a layer that remains present but loses its intended condition or changes position in the array is a regression requiring review.
 - Resolve every active alias through the client entity's animation map and confirm the final identifier exists in the animation definitions. Do not treat a correct alias string as proof that its target exists.
 - Numerically sample the composed idle state as well as walk, attack, and hurt/guard. Idle breathing and pelvis/torso motion can still change hand orientation and equipment presentation.
 - Resolve every alias to the concrete animation identifier before simulation. Include only the layers active in that exact state, with the target engine's actual additive/override semantics accounted for.
