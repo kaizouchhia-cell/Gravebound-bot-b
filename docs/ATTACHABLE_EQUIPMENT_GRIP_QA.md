@@ -175,6 +175,14 @@ Do not auto-fix assets inside the validation job. A failing gate must stop promo
 - Before extraction, reject duplicate and aliased archive members, non-canonical paths (including `.` and repeated separators), absolute paths, parent-directory traversal, Windows drive-like prefixes, control/NUL bytes, symlink/special-file entries, inconsistent file/directory modes, encrypted members, excessive member counts, oversized members/archives, suspicious compression ratios, and CRC failures. Set explicit, project-appropriate limits (the v1.0.39 gate uses 512 members, 64 MiB total expanded size, 16 MiB per member, and a 500:1 compression-ratio ceiling). Validate every entry before extracting any entry.
 - Do not use `eval`, unquoted expansion, or shell string concatenation to turn workflow inputs into commands.
 
+### 7.1 Reuse one hardened archive extraction
+
+- Validate the complete archive first, then extract it once into a clean, bounded, canonical workspace.
+- Every downstream static/reference validator must consume that already-validated extracted directory, not reopen the original untrusted ZIP through a second extractor with weaker limits or different path semantics.
+- If a downstream tool requires the archive itself, verify ZIP structure/CRC separately without extracting it again.
+- For a project containing both `behavior_packs/` and `resource_packs/`, run platform validation in single-project mode (for example, Creator Tools `validate <suite> -i <project> --single`) so the two packs are evaluated as one add-on rather than accidentally as unrelated project candidates.
+- Record the exact extraction path and validator input path in CI logs so a future change cannot silently bypass the hardened workspace.
+
 ## 8. Separate editor and runtime acceptance gates
 
 These are distinct evidence levels:
