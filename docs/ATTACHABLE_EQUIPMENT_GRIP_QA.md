@@ -221,3 +221,23 @@ If the editor or client is unavailable, state the blocker and stop the acceptanc
 After two failed equipment candidates, stop making speculative offsets and rotations. Re-open the exact source; inspect the binding, pivots, coordinate basis, hierarchy, palm surfaces, attachable root, controller state, and all active animation layers. Identify the root cause before another candidate is created.
 
 The goal is not to get the checker green by loosening thresholds. The goal is for a physically correct, visibly held object to pass a meaningful checker and then pass editor/runtime review.
+
+
+## 7. v1.0.40 regression: copied-bone entity-specific attachment
+
+The Dread Bastion screenshot after the v1.0.39 pivot/calculation checks showed that the right-hand object still rendered detached and the shield still did not read as securely held. This disproved the assumption that matching pivots plus a valid `q.item_slot_to_bone_name(context.item_slot)` expression were sufficient. The holder uses a custom multi-bone arm chain, and the generic item-slot binding path did not produce an acceptable Bedrock render.
+
+For a held item restricted to one custom entity and one slot, evaluate Microsoft's documented **Attaching by copying bones** method before adding another helper rig or repeatedly changing pivots:
+
+- Copy the complete holder bone list into each attachable geometry.
+- Preserve every source bone's exact name, parent, pivot, rotation and other transform metadata.
+- Remove all copied holder cubes. The attachable must contain only its own equipment mesh as visible geometry.
+- Remove the dynamic `binding` expression from the equipment mesh root.
+- Parent the equipment mesh directly to the copied hand anchor (`rightItem` for main hand, `leftItem` for offhand).
+- Confirm the equipment root pivot is exactly equal to that target anchor; confirm all copied hierarchy references resolve and are acyclic.
+- Diff the source body geometry and copied attachment skeleton field-by-field so future arm-hierarchy edits cannot silently desynchronize them.
+- Keep weapon and shield geometry separate. Never bake the equipment mesh into the body model.
+
+For Dread Bastion v1.0.40 this produced 41 copied bones per attachable, with zero copied body cubes, maul root parent `rightItem`, and shield root parent `leftItem`. Local QA recorded 273/273 source checks and 48/48 package checks. Those are structural/package results only; Minecraft and Android screenshots are still required to establish actual hand contact through idle, walk, attack, bash and hurt/guard.
+
+Reference: https://learn.microsoft.com/en-us/minecraft/creator/documents/attachables?view=minecraft-bedrock-stable#attaching-by-copying-bones
