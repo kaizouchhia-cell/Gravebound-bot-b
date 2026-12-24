@@ -163,6 +163,15 @@ GitHub Actions should run, in order:
 
 Do not auto-fix assets inside the validation job. A failing gate must stop promotion and preserve the release baseline.
 
+### Workflow input and archive security
+
+- Treat every `workflow_dispatch` input, archive path, and artifact name as untrusted data.
+- Never interpolate `${{ inputs.* }}` or values derived from user-controlled input directly into a `run:` shell script. Pass values through step-level environment variables and quote every shell expansion.
+- Resolve source paths canonically (for example, with `realpath -e`) and verify that the resolved path remains inside `$GITHUB_WORKSPACE`.
+- Reject absolute paths, traversal components, symlinks where not explicitly required, empty files, and non-regular archive inputs.
+- Before extraction, reject duplicate archive members, absolute member paths, parent-directory traversal, and CRC failures. Extract only after all member paths have been checked.
+- Do not use `eval`, unquoted expansion, or shell string concatenation to turn workflow inputs into commands.
+
 ## 8. Separate editor and runtime acceptance gates
 
 These are distinct evidence levels:
