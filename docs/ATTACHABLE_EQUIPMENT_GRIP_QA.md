@@ -238,7 +238,7 @@ For a held item restricted to one custom entity and one slot, evaluate Microsoft
 - Diff the source body geometry and copied attachment skeleton field-by-field so future arm-hierarchy edits cannot silently desynchronize them.
 - Keep weapon and shield geometry separate. Never bake the equipment mesh into the body model.
 
-For Dread Bastion v1.0.40 this produced 41 copied bones per attachable, with zero copied body cubes, maul root parent `rightItem`, and shield root parent `leftItem`. Local QA recorded 273/273 source checks and 48/48 package checks. Those are structural/package results only; Minecraft and Android screenshots are still required to establish actual hand contact through idle, walk, attack, bash and hurt/guard.
+For Dread Bastion v1.0.40 this produced 41 copied bones per attachable, with zero copied body cubes, maul root parent `rightItem`, and shield root parent `leftItem`. The initial structural pass recorded 273/273; after adding the required copied-bone animation synchronization and its regression checks, the final candidate recorded 285/285 source checks and 48/48 package checks. Those are structural/package results only; Minecraft and Android screenshots are still required to establish actual hand contact through idle, walk, attack, bash and hurt/guard.
 
 Reference: https://learn.microsoft.com/en-us/minecraft/creator/documents/attachables?view=minecraft-bedrock-stable#attaching-by-copying-bones
 
