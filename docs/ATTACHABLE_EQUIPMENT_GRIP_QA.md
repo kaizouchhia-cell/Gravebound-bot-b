@@ -17,7 +17,7 @@ The Dread Bastion v1.0.38 failure exposed several separate faults:
 5. **The first transform audit also used the wrong composition order.** It transformed through ancestors before the child-local transform. The correct matrix product is parent × child × point: apply the child-local transform first, then each ancestor.
 6. **Static geometry checks were mistaken for visual proof.** They did not establish what Blockbench or the Bedrock renderer actually displayed.
 
-The corrective v1.0.39 candidate therefore changed the two equipment meshes and relevant shield-arm animation data while preserving the approved Sovereign body, textures, attachable definitions, and render controller. Its local reports show 261/261 source checks and 40/40 package/reproducibility checks. Those results are static/kinematic evidence only; Blockbench, Creator Tools, Minecraft, and Android visual acceptance remain separate gates.
+The corrective v1.0.39 candidate therefore changed the two equipment meshes and relevant shield-arm animation data while preserving the approved Sovereign body, textures, attachable definitions, and render controller. Its local reports show 261/261 source checks and 44/44 package/reproducibility checks. Those results are static/kinematic evidence only; Blockbench, Creator Tools, Minecraft, and Android visual acceptance remain separate gates.
 
 ## 2. Mandatory attachment-reference chain
 
