@@ -274,3 +274,19 @@ When two consecutive weapon candidates fail user visual review, do not continue 
 The Concept 30 source is now recovered and archived in the persistent Library at `/Gravebound/Dread Executioner/Concept30 Frozen Creature Source.zip`. It contains the exact Bedrock geometry JSON and matching 512×512 texture. Its hashes are recorded in the Dread Executioner production brief. This source is a Bedrock geo export, not a native Blockbench .bbmodel project.
 
 Do not claim editor verification from custom previews. The current execution workspace has no Blockbench executable and its local Chromium has no outbound DNS/network access, so Blockbench itself cannot be launched here. If the current task requires real editor validation, obtain the user's native .bbmodel project or perform one exact Blockbench import/review on the user's device after a properly prepared candidate. Do not produce more numbered custom-render iterations as a substitute.
+
+
+## 19. Mandatory attachable equipment grip and kinematic QA
+
+The Dread Bastion v1.0.38 regression demonstrated that a valid `q.item_slot_to_bone_name(context.item_slot)` binding and incidental gauntlet AABB intersections do not prove a correct hold. A shield may inherit a backwards arm-brace pose; a weapon may be displaced from the palm or extend into the floor while static checks still pass.
+
+The permanent, full acceptance contract now lives in [Attachable Equipment Grip and Kinematic QA](ATTACHABLE_EQUIPMENT_GRIP_QA.md). It is mandatory for every held object. In particular:
+
+- Verify the complete BP item → wearable slot → RP attachable → geometry → binding → hand-locator chain. Do not blindly re-add a binding that already exists.
+- Fit the actual handle/strap to the palm and relevant finger surfaces. Do not count forearm or unrelated armour intersection as proof of grip.
+- Compose model-space hierarchy transforms child-to-parent (parent × child × point), using the actual pivots and Euler order.
+- Simulate every animation layer active in the controller state together. Include inherited pelvis/torso/arm motion and measure orientation, contact, clearance, and ground penetration throughout the sequence.
+- Pin the approved body and textures; record exact asset changes; preserve the last accepted baseline.
+- Require exact Blockbench inspection and target Bedrock runtime review before equipment is called accepted. A static or custom preview pass is not editor/gameplay acceptance.
+
+After two failed equipment candidates, stop speculative offset/rotation changes and audit the complete attachment and animation pipeline before creating another candidate.
