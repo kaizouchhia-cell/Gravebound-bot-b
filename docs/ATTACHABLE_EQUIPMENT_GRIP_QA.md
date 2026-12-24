@@ -269,3 +269,13 @@ Microsoft reference: https://learn.microsoft.com/en-us/minecraft/creator/documen
 Use `variable.attack_time` directly as normalized animation progress (0–1); do not divide by attack duration or `query.modified_swing_duration`. Keep the animation timeline's seconds separate from normalized progress. For the Dread Bastion's 2.45-second delayed attack, `hit_delay_pct: 0.62` produces an exact impact time of 1.519 seconds. The shield-bash animation must have its impact pose keyed at that exact time on the shoulder/upperarm/elbow chain. Regression tests must reject both a duration division and a shifted impact keyframe.
 
 The v1.0.41 final static QA is 409/409; package verification 62/62; mutation suite 14/14 detected; ZIP security suite 12/12 passed. Blockbench and target Bedrock/Android rendering remain required before visual acceptance.
+
+## v1.0.42 living-entity and animation-liveness production gate
+
+A correctly positioned weapon/shield does not make a living combat entity. If a summon is intended to wander without a target, the Behavior Pack must contain a bounded no-target movement goal at lower priority than hostile targeting/combat. The client entity must start the locomotion controller; controller states must assign the full idle/walk/attack/hurt clip set; and those clips must have visible, non-conflicting animation channels.
+
+Reject malformed Molang expression strings even when their containing JSON parses. Check for high-frequency/subpixel idle movement, near-zero gait, missing jump/navigation support, duplicate channels across active layers, missing `scripts.animate` controller entry, and attack/guard clips defined but never assigned to the active state.
+
+Copied-bone attachables must animate independently while reading the owner's movement clock. `living_walk` and `attack_walk` must use the owner modified-distance value for their local animation clock. Verify exact body-to-attachable clip parity, especially shield-bash impact; reject local item queries that freeze the copied holder skeleton.
+
+v1.0.42 local QA: 434/434 full source assertions; 74/74 independent package assertions; 14/14 owner-context and 15/15 living-entity mutation cases detected individually. No Bedrock renderer acceptance is implied by those checks.
