@@ -124,6 +124,9 @@ For every state that moves a bound hand:
 
 When a new animation layer or state is added, the QA matrix must expand with it. A test suite that ignores a newly active layer is incomplete.
 
+- For `minecraft:behavior.delayed_attack`, compare `attack_duration` (seconds), `hit_delay_pct`, the item swing duration, and the exact hit keyframe. The delayed hit time is `attack_duration × hit_delay_pct`; it must align with the authored strike pose and never exceed the attack duration.
+- Use the built-in `variable.attack_time` for mob swing progress where documented; do not invent `query.attack_time`. Treat the exact runtime progress range and timing as an engine contract to validate on the target Bedrock version, not as proof supplied by a static timeline alone.
+
 ## 6. Regression and scope control
 
 - Keep the last user-approved model immutable.
