@@ -50,3 +50,20 @@ The Dread Bastion combat test caught defects the earlier copied-bone and locomot
 - Each release report must distinguish static checks, model-space kinematics, JavaScript handler tests, mutation tests, package checks, CI, Blockbench and Android/Bedrock runtime acceptance.
 
 Dread Bastion v1.0.43 candidate evidence: 463/463 source checks, 15/15 Node tests, 3/3 full-validator failure injections and 19/19 package checks. These do not constitute visual or gameplay acceptance; the Minecraft/Android/Blockbench gates were not run.
+
+## v1.0.44 weapon trajectory, real grip and shield-response regression standard
+
+The Dread Bastion v1.0.44 audit adds checks that previous source validators were missing. Keep these standards for all future armed Gravebound entities.
+
+1. **Synchronize the attack envelope:** configure AI attack_duration, hit_delay_pct, body animation progress and copied-bone item progress coherently. The visual item's minecraft:swing_duration is not the AI cooldown.
+2. **Do not guess attack progress normalization:** use Mojang's documented/vanilla variable.attack_time swing-progress mapping directly unless the target runtime's official semantics prove otherwise. Do not divide by an assumed duration. Copy the owner value to attachables before evaluating the same phase curves.
+3. **Trace the complete weapon, not just the arm:** transform the full weapon head through every parent bone at rest, wind-up, impact, follow-through and recovery. Require a visibly high/rear chamber, downward/forward head travel, forward continuation and return to rest. Sweep the complete mesh against the floor across attack and movement layers.
+4. **Hit at the downstroke:** sample the exact hit_delay_pct pose. Reject damage applying after the downstroke or at a pose whose head/shaft has not entered the impact path.
+5. **One active move at a time:** do not play an independent shield bash during the maul's one-handed attack unless it is intentionally designed as a combined move with separately validated bone ownership. Delete obsolete clips and aliases rather than only removing them from the active controller.
+6. **Grip tests must be individual:** inspect actual palm/shaft alignment and meaningful overlap of every intended maul finger segment. A shallow AABB intersection from two fingers is not a closed grip. Preserve calibrated item pivots absent renderer evidence. Mark these values as source-space, not visible-hand acceptance.
+7. **Shield guard must visibly differ from brace:** sample the panel itself, not only shoulder rotation. Measure both upward and forward displacement and orientation during the combined hurt-recoil and walking layers. Keep the copied offhand attachable in exact owner-context pose parity.
+8. **Guard behavior and mitigation are separate:** a hurt animation after damage is not a shield defense system. If directional mitigation is intended, use the supported stable before-hurt event, resolve projectile direction from inverse velocity and fallback to damaging-entity position, then explicitly test front, sides, rear, cone boundary and directionless environment.
+9. **Do not create a minimum-damage floor:** use proportional mitigation that cannot increase a tiny incoming hit. Preserve only the intended residual damage for native hurt feedback.
+10. **Report evidence levels separately:** static source assertions, complete-chain kinematics, Node event harness, mutation tests, package verification, CI, Blockbench GUI and Android/Bedrock runtime are independent. Never label source/model-space evidence as gameplay acceptance.
+
+Dread Bastion v1.0.44 evidence: 469/469 source checks, 21/21 Node tests, six separate full-validator failure injections detected, 19/19 independent package checks. The aggregate mutation runner did not finish inside the local execution window. Blockbench GUI, Mojang Creator Tools, Minecraft client and Android runtime were not run.
