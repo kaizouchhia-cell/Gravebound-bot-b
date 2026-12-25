@@ -34,3 +34,19 @@ For a copied-bone attachable, validate all of the following instead:
 The v1.0.42 repository cross-file gate now implements this distinction, and a dedicated 13-case regression module covers both generic binding and copied-bone parity. The actual Dread Bastion maul and shield each pass the strict copied-rig comparison; deliberate pivot mutations fail. This gate correction changes validation only, not the add-on's equipment geometry or hand transforms.
 
 Reference: https://learn.microsoft.com/en-us/minecraft/creator/documents/attachables?view=minecraft-bedrock-stableBehavior references: https://learn.microsoft.com/en-us/minecraft/creator/reference/content/entityreference/examples/entitygoals/minecraftbehavior_random_stroll?view=minecraft-bedrock-stable and https://learn.microsoft.com/en-us/minecraft/creator/reference/content/entityreference/examples/entitycomponents/minecraftcomponent_jump.static?view=minecraft-bedrock-stable
+
+## v1.0.43 combat-arc, hand-grip and shield-response failure lessons
+
+The Dread Bastion combat test caught defects the earlier copied-bone and locomotion checks did not cover. Treat these as permanent standards for every armed entity:
+
+- Synchronize AI delayed-attack timing, hit-delay percentage, visible item swing and animation progress. Validate the strike frame; do not infer it from clip length alone.
+- A real hammer attack must chamber the head overhead/behind the shoulder, drive it down and forward through impact, continue into a controlled follow-through, then recover. A small wrist-led oscillation is not an attack.
+- Do not run weapon swing and shield bash simultaneously unless a combined move is deliberately designed with non-conflicting bone ownership. Audit body and every copied-bone attachable controller state.
+- A hand is not accepted as gripping because the shaft merely intersects the palm or two finger AABBs. Require meaningful individual overlap from all intended finger segments, correct shaft depth and preserved hand-slot pivots. This is source-space evidence only; inspect the renderer before approval.
+- A hurt animation after impact is not a defensive system. For projectile/attacker mitigation, use a supported before-hurt event, compute incoming direction from inverse projectile velocity, fall back to attacker position, and define the frontal arc explicitly.
+- Do not add a minimum residual-damage floor that can increase a small incoming hit. Use proportional reduction and verify actual hurt/guard behavior in-game.
+- A visible shield response must be wired to the higher-priority hurt/guard controller and copied offhand attachable. Verify panel orientation, lift and front-facing direction under combined hurt recoil and walking.
+- Pin stable Script API versions supported by the target Bedrock engine. Test the actual event handler under a harness, but never confuse that harness with Bedrock execution.
+- Each release report must distinguish static checks, model-space kinematics, JavaScript handler tests, mutation tests, package checks, CI, Blockbench and Android/Bedrock runtime acceptance.
+
+Dread Bastion v1.0.43 candidate evidence: 463/463 source checks, 15/15 Node tests, 3/3 full-validator failure injections and 19/19 package checks. These do not constitute visual or gameplay acceptance; the Minecraft/Android/Blockbench gates were not run.
